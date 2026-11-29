@@ -1,0 +1,8 @@
+{
+  "uuid": "kursor@kursor.local",
+  "name": "Kursor",
+  "description": "Draws Kursor's grid and routes its pointer and keyboard events within the GNOME Wayland session.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "session-modes": ["user", "unlock-dialog"],
+  "version": 1
+}

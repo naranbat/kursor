@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kursor Test Target</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="target.css">
+  <script src="target.js" defer></script>
+</head>
+<body>
+  <header><div class="brand">K</div><div><h1>Kursor Test Target</h1><p>Pointer events are kept in memory for this session.</p></div></header>
+  <main>
+    <article>
+      <h2>Numbered targets</h2>
+      <div id="board" aria-label="10 by 10 button grid"></div>
+      <p id="last" role="status"></p>
+      <div id="drag-row">
+        <div id="source" draggable="true">Drag source</div>
+        <div id="drop">Drop here</div>
+        <button id="hover" type="button" title="Kursor reached the hover target">Hover here</button>
+      </div>
+      <div id="scroll" tabindex="0" role="region" aria-label="Scrollable list">
+        <ol id="items"></ol>
+      </div>
+      <div id="inputs">
+        <label>Text <input id="text" type="text" autocomplete="off"></label>
+        <label>Password test <input id="password" type="password" autocomplete="new-password"></label>
+      </div>
+    </article>
+    <aside>
+      <h2>Event log</h2>
+      <button id="clear" type="button">Clear</button>
+      <div id="log" tabindex="0" aria-label="Recent pointer events"></div>
+    </aside>
+  </main>
+</body>
+</html>

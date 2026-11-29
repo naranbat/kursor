@@ -1,0 +1,18 @@
+main { grid-template-columns: minmax(24rem, 2fr) minmax(15rem, 1fr); }
+#board {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: .2rem; margin-top: 1rem;
+}
+#board button { min-height: 2rem; padding: .2rem; font-size: .85rem; }
+#drag-row, #inputs { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+#source, #drop, #hover { border: 1px dashed #89a0bd; padding: .6rem; border-radius: .4rem; }
+#source { cursor: grab; }
+#drop.ready, #drop.done { border-color: #84e1ad; background: #2c493d; }
+#scroll { height: 10rem; border: 1px solid #51627d; overflow: auto; }
+#items { min-width: 85rem; margin: 0; padding-left: 2.2rem; }
+#items li { padding: .35rem; }
+#items li:nth-child(odd) { background: #26354a; }
+#clear { margin: .6rem 0; }
+#log { overflow: auto; height: 27rem; font: .8rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
+#log > div { border-top: 1px solid #344359; padding: .35rem 0; }
+@media (max-width: 750px) { main { grid-template-columns: minmax(0, 1fr); } }

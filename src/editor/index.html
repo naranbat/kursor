@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kursor Settings</title>
+  <link rel="stylesheet" href="editor.css">
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">K</div>
+    <div><h1>Kursor Settings</h1><p id="path"></p></div>
+  </header>
+  <main>
+    <aside>
+      <label for="search">Find a setting</label>
+      <input id="search" type="search" placeholder="For example, scroll speed">
+      <nav aria-label="Settings sections" id="sections"></nav>
+    </aside>
+    <article aria-labelledby="section-title">
+      <h2 id="section-title">Keybindings</h2>
+      <p id="description"></p>
+      <div id="fields"></div>
+      <label id="yaml-label" hidden for="yaml">Configuration file</label>
+      <textarea id="yaml" spellcheck="false" hidden></textarea>
+      <div class="actions">
+        <button id="preset-save" type="button">Export section preset</button>
+        <button id="preset-load" type="button">Import section preset</button>
+        <button id="export" type="button" hidden>Export YAML</button>
+        <button id="import" type="button" hidden>Import YAML</button>
+      </div>
+      <input id="file" type="file" hidden>
+    </article>
+  </main>
+  <footer>
+    <p id="status" role="status"></p>
+    <button id="reload" type="button">Reload from disk</button>
+    <button id="apply" class="primary" type="button" disabled>Apply changes</button>
+  </footer>
+</body>
+</html>
