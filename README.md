@@ -4,6 +4,35 @@ Kursor is a background desktop app for keyboard-driven pointer control. Use a ge
 
 New to Kursor? Follow the [step-by-step tutorials](docs/tutorials.md) for your first click, precise targeting, dragging, scrolling, and changing a shortcut.
 
+## Install
+
+Download the archive for your platform from the [latest release](https://github.com/naranbat/kursor/releases/latest):
+
+| Platform | Asset |
+| --- | --- |
+| Linux (x86_64) | `kursor-<version>-x86_64-unknown-linux-gnu.tar.gz` |
+| macOS (Apple silicon) | `kursor-<version>-aarch64-apple-darwin.tar.gz` |
+| macOS (Intel) | `kursor-<version>-x86_64-apple-darwin.tar.gz` |
+| Windows (x86_64) | `kursor-<version>-x86_64-pc-windows-msvc.zip` |
+
+**Linux and macOS:** Extract the archive and put the binary in a directory on your `PATH`:
+
+```sh
+tar -xzf kursor-<version>-<target>.tar.gz
+install -m 755 kursor ~/.local/bin/kursor
+kursor
+```
+
+Release binaries are not signed or notarized. On macOS, clear the download quarantine flag before the first run:
+
+```sh
+xattr -d com.apple.quarantine ~/.local/bin/kursor
+```
+
+**Windows:** Extract `kursor.exe` to a permanent folder, such as `%LOCALAPPDATA%\Programs\Kursor`, and run it. If SmartScreen warns about an unrecognized app, choose **More info → Run anyway**.
+
+Install the binary in its permanent location before you run `kursor --start-at-login on`, because the login entry records the current executable path. To update, replace the binary with the new release. To uninstall, run `kursor --start-at-login off`, then delete the binary.
+
 ## Run from source
 
 With the current stable Rust toolchain:
@@ -12,17 +41,21 @@ With the current stable Rust toolchain:
 cargo run --release
 ```
 
+In the commands below, use `cargo run --release --` in place of `kursor` when you run from a checkout.
+
+## Platform notes
+
 - **Linux:** Kursor supports X11 and GNOME Wayland. X11 needs XInput 2.1, XTest and Shape; a compositor enables translucency, and an XEmbed-compatible tray can show the Kursor menu. On GNOME Wayland, complete the setup below.
 - **Windows:** Run in your normal desktop session. Windows can block input into elevated apps unless Kursor has the same elevation.
-- **macOS:** Open **System Settings → Privacy & Security** and allow Kursor in **Accessibility** and **Input Monitoring**, then relaunch. If you run an unbundled build from a terminal, macOS may attribute permissions to that terminal. The menu-bar icon shows a lock while macOS Secure Input is active.
+- **macOS:** Open **System Settings → Privacy & Security** and allow Kursor in **Accessibility** and **Input Monitoring**, then relaunch. If you run an unbundled binary from a terminal, macOS may attribute permissions to that terminal. The menu-bar icon shows a lock while macOS Secure Input is active.
 
 ### GNOME Wayland setup
 
-From the repository, install the per-user Shell extension and the udev rule:
+Install the per-user Shell extension and the udev rule. The rule file `70-kursor-keyboard.rules` is in the Linux release archive, or at `wayland/70-kursor-keyboard.rules` in a checkout:
 
 ```sh
-cargo run --release -- --install-wayland-extension
-sudo install -m 644 wayland/70-kursor-keyboard.rules /etc/udev/rules.d/70-kursor-keyboard.rules
+kursor --install-wayland-extension
+sudo install -m 644 70-kursor-keyboard.rules /etc/udev/rules.d/70-kursor-keyboard.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=input --sysname-match='event*' --action=change
 ```
@@ -31,7 +64,7 @@ Log out and back in so GNOME discovers the extension, then run:
 
 ```sh
 gnome-extensions enable kursor@kursor.local
-cargo run --release
+kursor
 ```
 
 If the Kursor item doesn't appear in the top bar, check that user extensions are enabled in GNOME Extensions. `gnome-extensions info kursor@kursor.local` shows its state.
@@ -85,7 +118,7 @@ Press **Tab** in the grid, use **Open config** from the tray, or run `kursor --e
 
 If a remapper such as Karabiner, AutoHotkey, BetterTouchTool, or QMK changes an activation key, bind Kursor to the key event the remapper emits. Assign different shortcuts if both apps grab the same key, or lower `behavior.tap_threshold_ms` if fast typing triggers the overlay.
 
-Use `kursor --start-at-login on` to register your current executable and config file for login. Install the executable in a permanent location first. Use `kursor --start-at-login off` to remove the entry. A source build does not include a signed installer or notarized bundle.
+Use `kursor --start-at-login on` to register your current executable and config file for login. Install the executable in a permanent location first. Use `kursor --start-at-login off` to remove the entry. Neither release binaries nor source builds come with a signed installer or notarized bundle.
 
 ## Verification
 
