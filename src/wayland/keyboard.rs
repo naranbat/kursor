@@ -12,8 +12,19 @@ use std::{
 };
 
 pub fn devices() -> io::Result<Vec<PathBuf>> {
+    scan().map(|(keyboards, _)| keyboards)
+}
+
+/// Keyboards on this seat that Kursor will not grab because the same event
+/// node also reports a pointing device (many wireless receivers do this).
+pub fn skipped() -> io::Result<Vec<PathBuf>> {
+    scan().map(|(_, skipped)| skipped)
+}
+
+fn scan() -> io::Result<(Vec<PathBuf>, Vec<PathBuf>)> {
     let seat = env::var("XDG_SEAT").unwrap_or_else(|_| "seat0".into());
     let mut keyboards = Vec::new();
+    let mut skipped = Vec::new();
     for entry in fs::read_dir("/dev/input")? {
         let entry = entry?;
         let name = entry.file_name();
@@ -46,17 +57,28 @@ pub fn devices() -> io::Result<Vec<PathBuf>> {
             libc::minor(data)
         );
         match fs::read_to_string(udev) {
-            Ok(properties) if is_keyboard(&properties, &seat) => keyboards.push(entry.path()),
-            Ok(_) => {}
+            Ok(properties) => match classify(&properties, &seat) {
+                Some(true) => keyboards.push(entry.path()),
+                Some(false) => skipped.push(entry.path()),
+                None => {}
+            },
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
             Err(error) => return Err(error),
         }
     }
     keyboards.sort();
-    Ok(keyboards)
+    skipped.sort();
+    Ok((keyboards, skipped))
 }
 
+#[cfg(test)]
 fn is_keyboard(properties: &str, seat: &str) -> bool {
+    classify(properties, seat) == Some(true)
+}
+
+/// `Some(true)` for a keyboard Kursor grabs, `Some(false)` for a keyboard on
+/// this seat that shares its event node with a pointing device, else `None`.
+fn classify(properties: &str, seat: &str) -> Option<bool> {
     let mut keyboard = false;
     let mut mixed = false;
     let mut assigned_seat = "seat0";
@@ -75,7 +97,7 @@ fn is_keyboard(properties: &str, seat: &str) -> bool {
             }
         }
     }
-    keyboard && !mixed && assigned_seat == seat
+    (keyboard && assigned_seat == seat).then_some(!mixed)
 }
 
 pub struct Keyboard {
@@ -196,6 +218,11 @@ mod tests {
             "seat0"
         ));
         assert!(!is_keyboard("E:ID_INPUT_KEY=1", "seat0"));
+        assert_eq!(
+            classify(&format!("{keyboard}E:ID_INPUT_MOUSE=1\n"), "seat0"),
+            Some(false)
+        );
+        assert_eq!(classify("E:ID_INPUT_KEY=1", "seat0"), None);
     }
 
     #[test]

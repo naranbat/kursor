@@ -36,7 +36,28 @@ cargo run --release
 
 If the Kursor item doesn't appear in the top bar, check that user extensions are enabled in GNOME Extensions. `gnome-extensions info kursor@kursor.local` shows its state.
 
-The rule grants the active local seat user raw access to physical keyboard devices. Kursor temporarily grabs those devices while enabled and forwards unused keys through GNOME's virtual keyboard, without storing them. The extension handles pointer injection and the click-through overlay in GNOME's logical monitor coordinates. Kursor releases its grabs when disabled or when the desktop locks, suspends, or disconnects. `/dev/uinput`, membership in the `input` group, and running Kursor as root are unnecessary. A device-level remapper that already grabs a physical keyboard can conflict; Kursor excludes virtual keyboards to avoid capturing its own forwarded input.
+The rule grants the active local seat user raw access to physical keyboard devices. Kursor temporarily grabs those devices while enabled and forwards unused keys through GNOME's virtual keyboard, without storing them. The extension handles pointer injection and the click-through overlay in GNOME's logical monitor coordinates. Kursor releases its grabs when disabled or when the desktop locks, suspends, or disconnects. `/dev/uinput`, membership in the `input` group, and running Kursor as root are unnecessary. A device-level remapper that already grabs a physical keyboard can conflict; Kursor excludes virtual keyboards to avoid capturing its own forwarded input. Keyboards that share a device node with a mouse or touchpad, as many wireless receivers do, are skipped; Kursor lists them at startup.
+
+#### Security trade-offs on GNOME Wayland
+
+Wayland normally stops apps from reading other apps' keystrokes or sending input to them. This setup relaxes both protections for your user account. Install it only on a machine where you trust every program you run.
+
+- **Any program you run can read every key you type.** The udev rule gives all of your processes raw read access to physical keyboards, not just Kursor. That includes passwords typed into `sudo`, polkit prompts and the lock screen. The access stays in place while Kursor is stopped and after you uninstall it, until you remove the rule.
+- **Any program you run can type and click in other apps.** While Kursor is not running, a program running as your user can listen on Kursor's socket in `$XDG_RUNTIME_DIR/kursor-wayland/`. The extension then connects to that program and carries out the key presses, pointer moves and clicks it sends. The extension checks only that the socket belongs to your user. It ignores these commands while the screen is locked. Disable the extension when you are not using Kursor.
+
+Flatpak apps can't reach either one with their default permissions. Neither restriction applies on X11, where any app can already read and send input.
+
+To remove both, disable and delete the extension, then delete the rule:
+
+```sh
+gnome-extensions disable kursor@kursor.local
+rm -r ~/.local/share/gnome-shell/extensions/kursor@kursor.local
+sudo rm /etc/udev/rules.d/70-kursor-keyboard.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=input --sysname-match='event*' --action=change
+```
+
+Log out and back in to finish removing the extension.
 
 Wayland support is GNOME-specific; KDE Plasma and wlroots compositors are not supported. The extension declares GNOME Shell 46–50 compatibility and was exercised on GNOME Shell 50. Custom grid mappings on GNOME use `monitor-1`, `monitor-2`, and so on, in Shell monitor order.
 

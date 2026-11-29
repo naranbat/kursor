@@ -87,6 +87,14 @@ pub fn run(path: &Path, config: Config) -> Result<()> {
     }) {
         return Err(format!("cannot read {}: install wayland/70-kursor-keyboard.rules (see README.md), then log in again", path.display()).into());
     }
+    if let Ok(skipped) = keyboard::skipped() {
+        for path in skipped {
+            eprintln!(
+                "Kursor: ignoring {}: it is a combined keyboard and pointing device; use another keyboard for Kursor shortcuts",
+                path.display()
+            );
+        }
+    }
     let listener = Listener::open()?;
     let stop = Arc::new(AtomicBool::new(false));
     let signal = Arc::clone(&stop);

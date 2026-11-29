@@ -2,6 +2,8 @@ use crate::Result;
 use std::{net::SocketAddr, time::Duration};
 use tiny_http::{Header, Method, Request, Response, Server};
 
+const IDLE_TIMEOUT: Duration = Duration::from_secs(3 * 60);
+
 pub type Reply = (u16, &'static str, String);
 
 pub fn run(announce: bool, mut route: impl FnMut(&str, &mut Request) -> Reply) -> Result<()> {
@@ -20,7 +22,9 @@ pub fn run(announce: bool, mut route: impl FnMut(&str, &mut Request) -> Reply) -
     }
     open::that_detached(url)?;
 
-    while let Some(mut request) = server.recv_timeout(Duration::from_secs(15 * 60))? {
+    // Pages ping `alive` every minute; stop soon after the last tab closes so
+    // the session URL does not stay usable for long.
+    while let Some(mut request) = server.recv_timeout(IDLE_TIMEOUT)? {
         // The random path limits access to this session. Verify Host against
         // DNS rebinding and require a matching browser Origin on writes.
         let authorized = header(&request, "Host") == Some(address.as_str())
